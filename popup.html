@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词学习助手</title>
+    <style>
+        body {
+            width: 400px;
+            min-height: 500px;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            background: white;
+            padding: 20px;
+            min-height: 350px;
+        }
+        
+        .quick-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #4285f4;
+        }
+        
+        .stat-card h3 {
+            margin: 0 0 5px 0;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .stat-card .number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4285f4;
+        }
+        
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .action-button {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .primary-button {
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            color: white;
+        }
+        
+        .primary-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(66, 133, 244, 0.3);
+        }
+        
+        .secondary-button {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .secondary-button:hover {
+            background: #e9ecef;
+            border-color: #ccc;
+        }
+        
+        .button-icon {
+            font-size: 20px;
+            width: 30px;
+            text-align: center;
+        }
+        
+        .button-text {
+            flex: 1;
+        }
+        
+        .button-description {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+        
+        .recent-words {
+            margin-top: 20px;
+        }
+        
+        .recent-words h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .recent-word-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .recent-word {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+        
+        .success-message {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .loading-indicator {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            z-index: 1000;
+        }
+        
+        .loading-spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4285f4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 单词学习助手</h1>
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="total-words">0</div>
+                <div class="stat-label">总单词</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="today-words">0</div>
+                <div class="stat-label">今日学习</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="total-queries">0</div>
+                <div class="stat-label">总查询</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="content">
+        <div class="quick-stats">
+            <div class="stat-card">
+                <h3>单词总数</h3>
+                <div class="number" id="quick-total">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>今日新增</h3>
+                <div class="number" id="quick-today">0</div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="action-button primary-button" id="openVocabularyBtn">
+                <span class="button-icon">📖</span>
+                <div class="button-text">
+                    <div>打开单词本</div>
+                    <div class="button-description">查看完整的单词表格</div>
+                </div>
+            </button>
+            
+            <button class="action-button secondary-button" id="exportVocabularyBtn">
+                <span class="button-icon">📥</span>
+                <div class="button-text">
+                    <div>导出单词本</div>
+                    <div class="button-description">下载CSV格式文件</div>
+                </div>
+            </button>
+            
+            <button class="action-button secondary-button" id="refreshDataBtn">
+                <span class="button-icon">🔄</span>
+                <div class="button-text">
+                    <div>刷新数据</div>
+                    <div class="button-description">重新加载单词数据</div>
+                </div>
+            </button>
+        </div>
+        
+        <div class="recent-words">
+            <h3>最近学习的单词</h3>
+            <div class="recent-word-list" id="recent-words">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📝</div>
+                    <div>暂无学习记录</div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="message-container"></div>
+    </div>
+    
+    <!-- 加载指示器 -->
+    <div class="loading-indicator" id="loadingIndicator">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">正在加载最新数据...</div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrome插件测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #4285f4;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-word {
+            font-weight: bold;
+            color: #e91e63;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: background-color 0.3s;
+        }
+        .test-word:hover {
+            background-color: #f0f0f0;
+        }
+        .instructions {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chrome单词学习插件测试页面</h1>
+        
+        <div class="instructions">
+            <h3>使用说明：</h3>
+            <ol>
+                <li>选中下面段落中的任意英文单词</li>
+                <li>插件会自动弹出窗口显示单词释义、音标和中文翻译</li>
+                <li>点击发音按钮可以听到单词发音</li>
+                <li>点击"添加到单词本"可以将单词保存</li>
+                <li>点击浏览器工具栏中的插件图标可以查看单词本</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h3>测试段落 1 - 基础词汇</h3>
+            <p>
+                Learning <span class="test-word">English</span> is an <span class="test-word">important</span> skill in today's <span class="test-word">global</span> world. 
+                Many <span class="test-word">people</span> study <span class="test-word">hard</span> to <span class="test-word">improve</span> their language 
+                <span class="test-word">abilities</span>. <span class="test-word">Practice</span> makes <span class="test-word">perfect</span>, so keep 
+                <span class="test-word">reading</span> and <span class="test-word">learning</span> every day.
+            </p>
+        </div>
+
+        <div class="test-section">
+            <h3>测试段落 2 - 学术词汇</h3>
+            <p>
+                The <span class="test-word">research</span> demonstrates that <span class="test-word">technology</span> has 
+                <span class="test-word">significantly</span> <span class="test-word">transformed</span> modern <span class="test-word">education</span>. 
+                <span class="test-word">Students</span> now have <span class="test-word">access</span> to vast amounts of 
+                <span class="test-word">information</span> through the <span class="test-word">internet</span>. This 
+                <span class="test-word">revolutionary</span> change has created new <span class="test-word">opportunities</span> for 
+                <span class="test-word">academic</span> <span class="test-word">achievement</span>.
+            </p>
+        </div>
+
+        <div class="test-section">
+            <h3>测试段落 3 - 商务词汇</h3>
+            <p>
+                In today's <span class="test-word">competitive</span> business <span class="test-word">environment</span>, 
+                <span class="test-word">companies</span> must <span class="test-word">innovate</span> to stay ahead. 
+                <span class="test-word">Strategic</span> <span class="test-word">planning</span> and effective 
+                <span class="test-word">management</span> are <span class="test-word">essential</span> for 
+                <span class="test-word">success</span>. <span class="test-word">Leadership</span> skills and 
+                <span class="test-word">communication</span> abilities are highly <span class="test-word">valued</span> in the 
+                <span class="test-word">workplace</span>.
+            </p>
+        </div>
+
+        <div class="test-section">
+            <h3>测试步骤：</h3>
+            <ol>
+                <li><strong>测试单词查询：</strong>选中任意高亮单词，查看弹窗是否正常显示</li>
+                <li><strong>测试发音功能：</strong>点击弹窗中的发音按钮，检查是否有声音</li>
+                <li><strong>测试中文翻译：</strong>确认弹窗中是否显示中文释义</li>
+                <li><strong>测试音标显示：</strong>确认弹窗中是否显示音标信息</li>
+                <li><strong>测试单词本功能：</strong>点击"添加到单词本"，然后点击插件图标查看</li>
+                <li><strong>测试右键菜单：</strong>右键点击单词，选择"查询单词"选项</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h3>常见问题排查：</h3>
+            <ul>
+                <li><strong>插件不工作：</strong>检查是否已启用插件并刷新页面</li>
+                <li><strong>发音无声音：</strong>检查浏览器音频权限和系统音量</li>
+                <li><strong>弹窗不显示：</strong>检查控制台是否有错误信息</li>
+                <li><strong>单词本为空：</strong>确认已成功添加单词到单词本</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 添加一些交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            const testWords = document.querySelectorAll('.test-word');
+            
+            testWords.forEach(word => {
+                word.addEventListener('dblclick', function() {
+                    this.style.backgroundColor = '#ffeb3b';
+                    setTimeout(() => {
+                        this.style.backgroundColor = '';
+                    }, 1000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

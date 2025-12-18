@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词本功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #3367d6;
+        }
+        .result {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .success { background: #e8f5e8; color: #2e7d32; }
+        .error { background: #ffebee; color: #c62828; }
+        .info { background: #e3f2fd; color: #1976d2; }
+    </style>
+</head>
+<body>
+    <h1>🧪 单词本功能测试页面</h1>
+    
+    <div class="test-section">
+        <h2>1. Chrome API 检测</h2>
+        <button class="test-button" onclick="testChromeAPIs()">检测Chrome API</button>
+        <div id="api-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 权限检查</h2>
+        <button class="test-button" onclick="testPermissions()">检查权限</button>
+        <div id="permission-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. 存储测试</h2>
+        <button class="test-button" onclick="testStorage()">测试存储功能</button>
+        <div id="storage-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. URL生成测试</h2>
+        <button class="test-button" onclick="testURLs()">测试URL生成</button>
+        <div id="url-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. 打开单词本测试</h2>
+        <button class="test-button" onclick="testOpenVocabulary()">测试打开单词本</button>
+        <div id="open-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>6. 手动测试链接</h2>
+        <p>如果自动打开失败，请点击下面的链接：</p>
+        <div id="manual-links"></div>
+    </div>
+
+    <script>
+        function logResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            element.className = `result ${type}`;
+            element.textContent = `[${timestamp}] ${message}`;
+        }
+
+        function appendResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'info';
+            element.innerHTML += `<div class="${className}">[${timestamp}] ${message}</div>`;
+        }
+
+        function testChromeAPIs() {
+            const result = document.getElementById('api-result');
+            result.innerHTML = '';
+            
+            appendResult('api-result', '开始检测Chrome API...', 'info');
+            appendResult('api-result', `chrome对象: ${typeof chrome}`, 'info');
+            appendResult('api-result', `chrome.storage: ${typeof chrome?.storage}`, 'info');
+            appendResult('api-result', `chrome.tabs: ${typeof chrome?.tabs}`, 'info');
+            appendResult('api-result', `chrome.runtime: ${typeof chrome?.runtime}`, 'info');
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                try {
+                    const url = chrome.runtime.getURL('vocabulary.html');
+                    appendResult('api-result', `runtime.getURL成功: ${url}`, 'success');
+                } catch (error) {
+                    appendResult('api-result', `runtime.getURL失败: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        async function testPermissions() {
+            const result = document.getElementById('permission-result');
+            result.innerHTML = '';
+            
+            appendResult('permission-result', '开始检查权限...', 'info');
+            
+            if (typeof chrome !== 'undefined' && chrome.permissions) {
+                try {
+                    const permissions = await chrome.permissions.getAll();
+                    appendResult('permission-result', `当前权限: ${JSON.stringify(permissions, null, 2)}`, 'success');
+                } catch (error) {
+                    appendResult('permission-result', `权限检查失败: ${error.message}`, 'error');
+                }
+            } else {
+                appendResult('permission-result', 'chrome.permissions API不可用', 'error');
+            }
+        }
+
+        async function testStorage() {
+            const result = document.getElementById('storage-result');
+            result.innerHTML = '';
+            
+            appendResult('storage-result', '开始测试存储功能...', 'info');
+            
+            if (typeof chrome !== 'undefined' && chrome.storage) {
+                try {
+                    // 写入测试数据
+                    await chrome.storage.local.set({ testKey: 'testValue', timestamp: Date.now() });
+                    appendResult('storage-result', '写入测试数据成功', 'success');
+                    
+                    // 读取测试数据
+                    const data = await chrome.storage.local.get(['testKey', 'vocabulary']);
+                    appendResult('storage-result', `读取数据: ${JSON.stringify(data)}`, 'success');
+                    
+                    // 检查单词本数据
+                    const vocabCount = Object.keys(data.vocabulary || {}).length;
+                    appendResult('storage-result', `单词本包含 ${vocabCount} 个单词`, vocabCount > 0 ? 'success' : 'info');
+                    
+                    // 清理测试数据
+                    await chrome.storage.local.remove(['testKey']);
+                    appendResult('storage-result', '清理测试数据完成', 'success');
+                    
+                } catch (error) {
+                    appendResult('storage-result', `存储测试失败: ${error.message}`, 'error');
+                }
+            } else {
+                appendResult('storage-result', 'chrome.storage API不可用', 'error');
+            }
+        }
+
+        function testURLs() {
+            const result = document.getElementById('url-result');
+            result.innerHTML = '';
+            
+            appendResult('url-result', '开始测试URL生成...', 'info');
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                const files = ['vocabulary.html', 'vocabulary.js', 'popup.html'];
+                files.forEach(file => {
+                    try {
+                        const url = chrome.runtime.getURL(file);
+                        appendResult('url-result', `${file}: ${url}`, 'success');
+                        
+                        // 创建手动链接
+                        const linkDiv = document.getElementById('manual-links');
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.textContent = `打开 ${file}`;
+                        link.style.display = 'block';
+                        link.style.margin = '5px 0';
+                        link.style.padding = '10px';
+                        link.style.background = '#4285f4';
+                        link.style.color = 'white';
+                        link.style.textDecoration = 'none';
+                        link.style.borderRadius = '4px';
+                        link.target = '_blank';
+                        linkDiv.appendChild(link);
+                    } catch (error) {
+                        appendResult('url-result', `${file}: ${error.message}`, 'error');
+                    }
+                });
+            } else {
+                appendResult('url-result', 'chrome.runtime API不可用', 'error');
+            }
+        }
+
+        function testOpenVocabulary() {
+            const result = document.getElementById('open-result');
+            result.innerHTML = '';
+            
+            appendResult('open-result', '开始测试打开单词本...', 'info');
+            
+            if (typeof chrome === 'undefined') {
+                appendResult('open-result', 'Chrome API不可用', 'error');
+                return;
+            }
+            
+            const url = chrome.runtime.getURL('vocabulary.html');
+            appendResult('open-result', `目标URL: ${url}`, 'info');
+            
+            // 方法1: chrome.tabs
+            if (chrome.tabs) {
+                appendResult('open-result', '尝试方法1: chrome.tabs.create', 'info');
+                chrome.tabs.create({ url: url }, function(tab) {
+                    if (chrome.runtime.lastError) {
+                        appendResult('open-result', `方法1失败: ${chrome.runtime.lastError.message}`, 'error');
+                        testMethod2(url);
+                    } else {
+                        appendResult('open-result', `方法1成功: 标签页ID ${tab.id}`, 'success');
+                    }
+                });
+            } else {
+                appendResult('open-result', 'chrome.tabs不可用，跳过方法1', 'error');
+                testMethod2(url);
+            }
+        }
+
+        function testMethod2(url) {
+            appendResult('open-result', '尝试方法2: window.open', 'info');
+            try {
+                const newWindow = window.open(url, '_blank', 'width=1200,height=800');
+                if (newWindow) {
+                    appendResult('open-result', '方法2成功: window.open', 'success');
+                } else {
+                    appendResult('open-result', '方法2失败: 可能被弹窗拦截', 'error');
+                    testMethod3(url);
+                }
+            } catch (error) {
+                appendResult('open-result', `方法2失败: ${error.message}`, 'error');
+                testMethod3(url);
+            }
+        }
+
+        function testMethod3(url) {
+            appendResult('open-result', '尝试方法3: 直接导航', 'info');
+            try {
+                window.location.href = url;
+                appendResult('open-result', '方法3: 正在导航到单词本页面', 'success');
+            } catch (error) {
+                appendResult('open-result', `方法3失败: ${error.message}`, 'error');
+                appendResult('open-result', '所有方法都失败了，请检查扩展权限和配置', 'error');
+            }
+        }
+
+        // 页面加载时自动运行基础检测
+        window.addEventListener('load', () => {
+            testChromeAPIs();
+        });
+    </script>
+</body>
+</html>

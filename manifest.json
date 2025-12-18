@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "单词学习助手",
+  "version": "1.0",
+  "description": "辅助学习英语单词，提供查询、发音和单词本功能",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "contextMenus",
+    "tabs"
+  ],
+  "host_permissions": [
+        "https://api.dictionaryapi.dev/*",
+        "https://api.mymemory.translated.net/*",
+        "https://ssl.gstatic.com/*",
+        "https://translate.google.com/*"
+    ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "单词学习助手",
+    "default_popup_dimensions": {
+      "width": 400,
+      "height": 600
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["popup.html", "vocabulary.html", "vocabulary.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
